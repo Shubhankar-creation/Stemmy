@@ -10,6 +10,7 @@ Routes
   GET  /api/project/<id>       project JSON
   GET  /stems/<id>/<path:sub>  stream a separated stem (range-enabled for seeking)
   GET  /api/download/<id>      zip selected stems (?stems=a,b,c) or all
+  POST /api/drumtab/<id>       build the synced drum tab (GET = state / hits)
 
 Heavy deps (audio-separator, librosa, soundfile) are imported lazily inside the
 pipeline/analysis modules, so the server boots and serves the UI instantly even
@@ -501,6 +502,25 @@ def create_app():
             "midi_url": "/stems/" + pid + "/" + sid + ".mid",
             "tab": tab_text,
         })
+
+    # ---- synced drum tab ---------------------------------------------
+    @app.get("/api/drumtab/<pid>")
+    def api_drumtab(pid):
+        """State of this song's drum tab: none | working | error | ready (with hits)."""
+        from . import drumtab
+        proj = projects.load(pid)
+        if not proj:
+            abort(404)
+        return jsonify(drumtab.status(proj))
+
+    @app.post("/api/drumtab/<pid>")
+    def api_drumtab_start(pid):
+        """Start building the drum tab in the background; poll the GET above."""
+        from . import drumtab
+        proj = projects.load(pid)
+        if not proj:
+            abort(404)
+        return jsonify(drumtab.start(proj, str(MODEL_DIR)))
 
     @app.get("/api/download/<pid>")
     def download(pid):

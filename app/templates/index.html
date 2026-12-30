@@ -645,6 +645,7 @@
   .overview .ov-mark{position:absolute;top:0;bottom:0;width:2px;background:#f2c94c;pointer-events:none;z-index:3;display:none;box-shadow:0 0 6px rgba(242,201,76,.6)}
   .overview .ov-mark::after{content:attr(data-lbl);position:absolute;top:0;left:2px;font:600 8px var(--mono);color:#0a0a0a;background:#f2c94c;padding:0 3px;border-radius:0 0 3px 0;line-height:1.4}
 </style>
+<link rel="stylesheet" href="/static/drumtab.css">
 </head>
 <body>
 <div class="app">
@@ -838,6 +839,26 @@
             <button class="lyrclose" id="lyrclose" title="Hide lyrics" style="display:none">✕</button>
           </div>
 
+          <div class="drumtab" id="drumtab">
+            <button class="lyrtoggle" id="dtopen" title="Show which drums to hit, scrolling in time with the song">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="10" rx="8" ry="3.5"/><path d="M4 10v6c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5v-6"/><path d="m14 9 6-6M10 9 4 3"/></svg>
+              <span id="dtopenlabel">Create drum tab</span>
+            </button>
+            <div class="dt-status" id="dtstatus" style="display:none"></div>
+            <div class="dt-body" id="dtbody" style="display:none">
+              <div class="dt-head">
+                <span class="dt-title">Drum tab<span class="metrobeta">beta</span></span>
+                <span class="dt-hint">Play each note as it crosses the green line · bigger = louder</span>
+                <span class="adj" title="Space between notes">
+                  <span>Spacing</span>
+                  <button id="dttight" aria-label="Notes closer together">−</button><button id="dtwide" aria-label="Notes further apart">+</button>
+                </span>
+              </div>
+              <canvas id="dtcanvas" role="img" aria-label="Drum tab scrolling in time with the song"></canvas>
+            </div>
+            <button class="lyrclose" id="dtclose" title="Hide drum tab" style="display:none">✕</button>
+          </div>
+
           <div class="overview" id="overview" title="Click to seek · scroll to zoom waveforms">
             <canvas id="ovcanvas"></canvas>
             <div class="ov-ph" id="ovph"></div>
@@ -867,6 +888,21 @@
             </div>
           </div>
           </div><!-- /studio-top -->
+
+          <div class="drumtab drumkit" id="drumkit" style="display:none">
+            <button class="lyrtoggle" id="dkopen" title="Show a drum kit that lights up as each part is hit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="15" r="6"/><path d="M2 7h7M15 7h7M5.5 7v13M18.5 7v13"/></svg>
+              Show drum kit
+            </button>
+            <div class="dt-body" id="dkbody" style="display:none">
+              <div class="dt-head">
+                <span class="dt-title">Drum kit</span>
+                <span class="dt-hint">Seen from the drummer's seat · each part lights up as it is hit · all toms light together</span>
+              </div>
+              <div id="dkstage"></div>
+            </div>
+            <button class="lyrclose" id="dkclose" title="Hide drum kit" style="display:none">✕</button>
+          </div>
 
           <div id="channels"></div>
 
@@ -1430,7 +1466,9 @@ function place(){const full=dur?(Math.min(t,dur)/dur*100):0;
   const win=vl?((t-vs)/vl*100):0;
   document.querySelectorAll('.playhead').forEach(p=>p.style.left=Math.max(0,Math.min(100,win))+'%');
   if(typeof updateChordRibbon==='function'){ try{ updateChordRibbon(); }catch(_){} }
-  if(typeof updateLyrics==='function'){ try{ updateLyrics(); }catch(_){} }}
+  if(typeof updateLyrics==='function'){ try{ updateLyrics(); }catch(_){} }
+  if(typeof updateDrumTab==='function'){ try{ updateDrumTab(); }catch(_){} }
+  if(typeof updateDrumKit==='function'){ try{ updateDrumKit(); }catch(_){} }}
 function setZoom(z){ zoom=Math.max(1,Math.min(100,z)); const vl=viewLen();
   viewStart=Math.max(0,Math.min(Math.max(0,dur-vl), t-vl/2)); redraw(); place(); }
 
@@ -2968,5 +3006,7 @@ function restoreSession(p){
   }
 }
 </script>
+<script src="/static/drumkit.js"></script>
+<script src="/static/drumtab.js"></script>
 </body>
 </html>
